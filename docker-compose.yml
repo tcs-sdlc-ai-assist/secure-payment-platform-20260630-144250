@@ -1,0 +1,66 @@
+version: '3.9'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: secure-payment-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USER=payment_user
+      - DB_PASSWORD=payment_pass
+      - DB_NAME=payment_db
+      # Add STRIPE and PAYPAL credentials as needed, or mount secrets
+    ports:
+      - "4000:4000"
+    depends_on:
+      - db
+    networks:
+      - payment-net
+    volumes:
+      - ./backend/logs:/usr/src/app/logs
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: secure-payment-frontend
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      # Optionally, set REACT_APP_API_URL for frontend to reach backend
+      - REACT_APP_API_URL=http://localhost:4000
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - payment-net
+
+  db:
+    image: postgres:16-alpine
+    container_name: secure-payment-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: payment_user
+      POSTGRES_PASSWORD: payment_pass
+      POSTGRES_DB: payment_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - payment-db-data:/var/lib/postgresql/data
+    networks:
+      - payment-net
+
+volumes:
+  payment-db-data:
+
+networks:
+  payment-net:
+    driver: bridge

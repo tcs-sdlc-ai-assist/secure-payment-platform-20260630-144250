@@ -1,0 +1,235 @@
+openapi: 3.0.3
+info:
+  title: Secure Payment Platform API
+  description: |
+    API documentation for Secure Payment Platform, enabling authenticated users to make secure one-time and recurring payments via Stripe and PayPal. All endpoints require JWT authentication unless otherwise specified.
+  version: 1.0.0
+  contact:
+    name: Secure Payment Platform Team
+    email: support@payments.com
+servers:
+  - url: http://localhost:4000
+    description: Local development server
+
+tags:
+  - name: Payments
+    description: Payment initiation and management
+
+paths:
+  /api/payments/initiate:
+    post:
+      tags:
+        - Payments
+      summary: Initiate a one-time or recurring payment
+      description: |
+        Initiate a secure one-time or recurring payment using Stripe or PayPal. Requires authentication.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - amount
+                - currency
+                - paymentGateway
+              properties:
+                amount:
+                  type: number
+                  format: float
+                  example: 10.00
+                currency:
+                  type: string
+                  example: USD
+                paymentGateway:
+                  type: string
+                  enum: [stripe, paypal]
+                  example: stripe
+                paymentMethodId:
+                  type: string
+                  description: Stripe Payment Method ID (for Stripe payments)
+                paypalOrderId:
+                  type: string
+                  description: PayPal Order ID (for PayPal payments)
+                isRecurring:
+                  type: boolean
+                  description: Set to true for recurring payments
+                recurringInterval:
+                  type: string
+                  enum: [daily, weekly, monthly, yearly]
+                  description: Interval for recurring payments
+                recurringStartDate:
+                  type: string
+                  format: date
+                  description: Start date for recurring payments (YYYY-MM-DD)
+                description:
+                  type: string
+                  description: Payment description
+      responses:
+        '200':
+          description: Payment successful or recurring payment scheduled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  transactionId:
+                    type: string
+                  paymentHistoryId:
+                    type: string
+        '400':
+          description: Bad request (missing/invalid parameters)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized (authentication required)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '402':
+          description: Payment failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/payments/history:
+    get:
+      tags:
+        - Payments
+      summary: Get payment history for authenticated user
+      description: Returns the user's payment history.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of payment history entries
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  history:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PaymentHistory'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/payments/recurring/{recurringPaymentId}:
+    delete:
+      tags:
+        - Payments
+      summary: Cancel a recurring payment
+      description: Cancels a recurring payment by ID.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: recurringPaymentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Recurring payment cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Recurring payment not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health check
+      description: Returns status and uptime of the backend service.
+      responses:
+        '200':
+          description: Health status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  uptime:
+                    type: number
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    PaymentHistory:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        gateway:
+          type: string
+        status:
+          type: string
+          enum: [success, failed]
+        transactionId:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        isRecurring:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        errorMessage:
+          type: string
+          nullable: true
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string

@@ -1,0 +1,119 @@
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# TypeScript
+*.tsbuildinfo
+
+# Build output
+dist/
+build/
+lib/
+out/
+coverage/
+*.log
+
+# Environment variables
+.env
+.env.*
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+logs/
+*.log
+
+# Jest
+coverage/
+jest-test-results.json
+
+# Supertest temp files
+supertest-*
+
+# ESLint
+.eslintcache
+
+# Prettier
+.prettiercache
+
+# Docker
+**/Dockerfile.*
+**/Dockerfile
+docker-compose.override.yml
+.docker/
+.dockerignore
+
+# PostgreSQL
+*.pgsql
+*.psql
+*.db
+*.sqlite
+*.sqlite3
+pgdata/
+postgres-data/
+data/
+database/
+
+# VSCode
+.vscode/
+.history/
+
+# MacOS
+.DS_Store
+
+# React
+frontend/build/
+frontend/node_modules/
+frontend/.env
+frontend/.env.*
+
+# Backend
+backend/node_modules/
+backend/.env
+backend/.env.*
+
+# Swagger generated files
+backend/docs/swagger.json
+backend/docs/swagger.yaml~
+
+# Misc
+*.swp
+*.swo
+*.bak
+*.tmp
+*.temp
+*.orig
+
+# IDEs
+.idea/
+*.iml
+*.sublime-workspace
+*.sublime-project
+
+# Test output
+*.lcov
+*.lcov.info
+test-results/
+test-output/
+tmp/
+temp/
+
+# Email logs
+emails/
+email-logs/
+
+# Stripe/PayPal SDK caches
+.stripe/
+.paypal/
+
+# Nodemailer temp files
+.nodemailer/
+
+# Ignore local README edits
+README.local.md
